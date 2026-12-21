@@ -36,8 +36,8 @@ endif()
 
 dpf_add_plugin(SoundFoundry
     TARGETS vst3
-    FILES_DSP src\\Plugin.cpp
-    FILES_UI src\\UI.cpp
+    FILES_DSP src/Plugin.cpp
+    FILES_UI src/UI.cpp
 )
 target_include_directories(SoundFoundry PUBLIC src)
 target_compile_features(SoundFoundry PUBLIC cxx_std_17)
@@ -47,12 +47,12 @@ target_compile_definitions(SoundFoundry-dsp PRIVATE
     SOUNDFOUNDRY_VERSION_PATCH=${PROJECT_VERSION_PATCH})
 
 enable_testing()
-add_executable(soundfoundry-test tests\\GainTest.cpp)
+add_executable(soundfoundry-test tests/GainTest.cpp)
 target_include_directories(soundfoundry-test PRIVATE src)
 target_compile_features(soundfoundry-test PRIVATE cxx_std_17)
 add_test(NAME gain COMMAND soundfoundry-test)
 
-add_executable(soundfoundry-processor-test tests\\ProcessorTest.cpp)
+add_executable(soundfoundry-processor-test tests/ProcessorTest.cpp)
 target_include_directories(soundfoundry-processor-test PRIVATE src)
 target_compile_features(soundfoundry-processor-test PRIVATE cxx_std_17)
 add_test(NAME processor COMMAND soundfoundry-processor-test)
