@@ -36,11 +36,59 @@ Each source SHALL expose a small set of labeled, continuously adjustable musical
 - **THEN** the processing responds smoothly without requiring playback to stop or a new analysis pass
 
 ### Requirement: Processing and module bypass
-Phase one SHALL provide tone shaping and dynamics processing, with individual bypass for each active processing module. Module states SHALL be visible and saved.
+Phase one SHALL provide EQ, dynamics, saturation, distortion, delay, reverb and stereo enhancement, with individual bypass for each processing module. Each effect SHALL be available for every source, with editable controls; presets MAY leave effects bypassed. Module states and settings SHALL be visible and saved.
 
 #### Scenario: Bypass a module
 - **WHEN** the user bypasses the dynamics module
 - **THEN** its processing is removed while other enabled modules remain active
+
+#### Scenario: Shape a vocal with saturation
+- **WHEN** the user enables saturation on a vocal source and adjusts its drive
+- **THEN** the vocal is processed by saturation and the setting can be adjusted or bypassed independently of the other modules
+
+#### Scenario: Add ambience to an instrumental
+- **WHEN** the user enables reverb on an instrumental source and adjusts its wet/dry mix and time
+- **THEN** the reverb is audible and adjustable without requiring another plugin
+
+### Requirement: Module reset
+Each processing module SHALL offer a reset to its settings in the currently selected preset. The plugin SHALL request confirmation before discarding manual changes; a declined reset SHALL leave settings unchanged. Host automation retains priority over reset values.
+
+#### Scenario: Reset a module
+- **WHEN** a user confirms resetting a manually adjusted module without overriding host automation
+- **THEN** its controls and bypass state return to the selected preset's settings without resetting other modules
+
+### Requirement: Processing feedback
+The phase-one GUI SHALL show the EQ response, labeled input and output clipping indicators, and a stereo correlation meter with a labeled measurement point. The correlation meter SHALL indicate when it is unavailable, including for a mono host input or insufficient signal, and SHALL NOT imply that correlation alone guarantees mono compatibility.
+
+#### Scenario: Inspect processing feedback
+- **WHEN** a user adjusts EQ while processing a stereo signal with sufficient level
+- **THEN** the EQ response display reflects the applied settings and the correlation meter displays the measured stereo correlation
+
+#### Scenario: Correlation unavailable
+- **WHEN** the host input is mono or the signal is insufficient to calculate correlation
+- **THEN** the meter indicates that correlation is unavailable rather than displaying a valid measurement
+
+#### Scenario: Input or output clips
+- **WHEN** the measured input or output reaches or exceeds digital full scale
+- **THEN** the corresponding clipping indicator is shown
+
+### Requirement: Effect controls and tails
+Saturation and distortion SHALL each provide adjustable drive and output level. Delay and reverb SHALL each provide adjustable time and wet/dry mix. Control ranges and preset mappings SHALL be documented. Delay and reverb tails SHALL continue during normal playback and be included in offline renders within the selected render range.
+
+#### Scenario: Delay and reverb tails
+- **WHEN** input stops after a signal has excited an enabled delay or reverb
+- **THEN** its tail continues during playback and is rendered when the selected offline render range includes that tail
+
+### Requirement: Stereo enhancement
+Phase one SHALL provide a stereo enhancement module with a bounded, continuously adjustable width control and a neutral setting that leaves the module input unchanged. The module SHALL preserve the mono sum when adjusting width, within floating-point precision, and SHALL NOT claim to correct cancellation already present in the input. With a mono host input layout, the module SHALL pass its input through unchanged and indicate that stereo enhancement is unavailable.
+
+#### Scenario: Adjust stereo width
+- **WHEN** a user adjusts width on a stereo input with different left and right channels
+- **THEN** the stereo image changes smoothly, the mono sum remains unchanged and the module can be bypassed independently
+
+#### Scenario: Mono input
+- **WHEN** the host supplies a mono input layout
+- **THEN** the module leaves its input unchanged and indicates that stereo enhancement is unavailable
 
 ### Requirement: Master-bus processing
 Master mode SHALL offer subtle tone and glue, output metering, an optional limiter and an adjustable limiter output ceiling, without imposing a loudness target.

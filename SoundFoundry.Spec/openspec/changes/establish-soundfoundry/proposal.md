@@ -6,10 +6,11 @@ Mixing often starts with repetitive setup, but automatic tools can obscure decis
 
 ## What Changes
 
-- Specify a free, local Windows VST3 for REAPER, with source/style presets, approachable controls, bypass, metering, automation and persistent settings.
+- Specify a free, local Windows VST3 for REAPER, with source/style presets, EQ, dynamics, saturation, distortion, delay, reverb and stereo enhancement, plus approachable controls, bypass, metering, automation and persistent settings.
 - Specify a later, explainable adaptation lifecycle that runs while audio plays, settles, honors manual edits and can relearn without a mandatory listen-and-apply step.
 - Specify safe, deterministic processing and informed, user-controlled sidechain assistance; defer cross-instance and whole-mix assistance.
-- Stage delivery: first a dependable preset-driven strip covering every requested source and style, then adaptive analysis and expanded processing, and finally cross-track assistance.
+- Specify clear module controls, EQ and stereo feedback, and a GUI design step before interface implementation; evaluate filters and a noise gate before finalizing phase-one scope.
+- Stage delivery: first a dependable preset-driven strip with these effects covering every requested source and style, then adaptive analysis and expanded processing, and finally cross-track assistance.
 - Establish measurable acceptance scenarios and a separate, level-matched listening evaluation. Presets are starting points, not guarantees of a professional master or an automatically mixed song.
 
 ## Capabilities

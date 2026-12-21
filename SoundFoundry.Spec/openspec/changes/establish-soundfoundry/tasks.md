@@ -5,18 +5,21 @@ These are future implementation tasks. None are authorization to implement the p
 ## 1. Foundation and feasibility
 
 - [ ] 1.1 Audit a pinned DPF revision and all candidate dependency licenses, VST3 attribution and format obligations; record the results and unresolved owner decisions.
-- [ ] 1.2 Verify a minimal Windows VST3 in REAPER supports required channel layouts, sidechain input, automation, state, host latency updates and offline-render detection; document observed results and resolve blockers before selecting the framework.
+- [ ] 1.2 Verify a minimal Windows VST3 in REAPER supports required channel layouts, sidechain input, automation, state, host latency updates, effect tails and offline-render detection; document observed results and resolve blockers before selecting the framework.
 - [ ] 1.3 Define stable parameter IDs, state versioning, finite-value handling, and bounded audio-thread communication; verify serialization round trips and transition stress tests.
+- [ ] 1.4 Define the GUI layout and visual direction before implementing it, including module access, labels and processing feedback.
+- [ ] 1.5 Decide whether phase one includes high- and low-pass filters and a noise gate; document the decision and, if included, their controls, preset behavior and acceptance tests.
 
 ## 2. Phase one: dependable preset strip
 
-- [ ] 2.1 Implement tone, dynamics, safe gain, bypass and metering; verify finite output, gain limits, smooth transitions and audio-thread instrumentation.
+- [ ] 2.1 Implement EQ, dynamics, saturation, distortion, delay, reverb, stereo enhancement, safe gain, bypass and metering; verify independent controls, finite output, gain limits, smooth transitions, effect tails, stereo width, mono-sum preservation, mono input and audio-thread instrumentation.
 - [ ] 2.2 Implement every source/style preset and mapped musical control from the catalog; enumerate and exercise each preset in automated tests and document the mappings.
 - [ ] 2.3 Implement master tone, glue, optional limiter and sample-peak ceiling; verify ceiling behavior, metering and absence of forced loudness normalization.
 - [ ] 2.4 Implement latency reporting and internal level-matched comparison, including insufficient-input indication and manual trim; verify impulse alignment and matched-level scenarios.
-- [ ] 2.5 Implement REAPER automation, instance persistence, local offline operation and generic sidechain guidance; verify multi-instance reopen and envelope playback with networking disabled.
-- [ ] 2.6 Run the reference performance, real-time safety and reproducible render scenarios; publish hardware, settings, results and any limitations.
+- [ ] 2.5 Implement REAPER automation, instance persistence, local offline operation and generic sidechain guidance; verify multi-instance reopen, effect settings and tails, and envelope playback with networking disabled.
+- [ ] 2.6 Run the reference performance, real-time safety, gain-staging, mono-playback and reproducible render scenarios; publish hardware, settings, results and any limitations.
 - [ ] 2.7 Run the phase-one listening plan against every source and resolve or document release-gating failures.
+- [ ] 2.8 Implement and test individual module reset, EQ response visualization, input/output clipping indicators and stereo correlation feedback, including unavailable states.
 
 ## 3. Phase two: adaptation and expanded processing
 
