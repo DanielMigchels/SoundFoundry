@@ -1,0 +1,53 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Configure
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          $options = @()
+          if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') {
+            $options += "-DSOUNDFOUNDRY_VERSION=$env:RELEASE_VERSION"
+          }
+          cmake -S SoundFoundry -B build -A x64 @options
+      - name: Build
+        run: cmake --build build --config Release
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure --no-tests=error
+      - name: Package Windows x64 VST3
+        shell: pwsh
+        run: |
+          if (-not (Test-Path 'build\bin\SoundFoundry.vst3\Contents\x86_64-win\SoundFoundry.vst3')) {
+            throw 'VST3 binary missing'
+          }
+          New-Item -ItemType Directory -Path package | Out-Null
+          Copy-Item 'build\bin\SoundFoundry.vst3' package -Recurse
+          Copy-Item LICENSE,README.md package
+          Copy-Item screenshots package -Recurse
+          Copy-Item build\_deps\dpf-src\LICENSE package\DPF-LICENSE
+          Copy-Item build\_deps\dpf-src\dgl\src\resources\LICENSE-DejaVuSans.ttf.txt package
+          Compress-Archive -Path package\* -DestinationPath SoundFoundry-Windows-x64.zip
+      - uses: actions/upload-artifact@v6
+        with:
+          name: SoundFoundry-Windows-x64
+          path: SoundFoundry-Windows-x64.zip
+          if-no-files-found: error

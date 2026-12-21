@@ -93,8 +93,20 @@ ctest --test-dir build -C Release --output-on-failure
 The VST3 bundle is `build\bin\SoundFoundry.vst3`. The pinned DPF dependency is
 patched locally to report VST3 effect-tail length and offline-render mode; the
 patch is applied idempotently by CMake and is stored in `patches`.
-Experimental GitHub releases are created when a version tag beginning with
-`v` is pushed.
+On Windows, CMake fetches the two OpenGL headers required by NanoVG from
+pinned Khronos revisions and verifies their SHA-256 checksums.
+
+## Build and release on GitHub
+
+**Build** runs on pull requests and pushes to `main`. It builds and tests
+the Windows x64 VST3 and uploads the ZIP as an Actions artifact. Pushing
+a tag does not publish a release.
+
+To publish, choose **Actions > Release > Run workflow**, select the branch
+and enter an unused version such as `1.2.3` (no `v`, each number 0-255).
+The same build runs with that plugin version. On success, GitHub creates
+`v1.2.3` at the selected commit and publishes `SoundFoundry-v1.2.3-Windows-x64.zip`
+on the Releases page. Existing tags are not overwritten.
 
 DPF is distributed under the ISC license. Release archives include `DPF-LICENSE`
 and `LICENSE-DejaVuSans.ttf.txt` for the editor's embedded typeface.

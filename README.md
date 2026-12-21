@@ -8,7 +8,8 @@ This experimental Windows x64 VST3 has not been verified in REAPER.
 
 ## 1. Open it in REAPER
 
-1. Extract the ZIP. Copy the **entire `SoundFoundry.vst3` folder** to
+1. Download the Windows x64 ZIP from [Releases](https://github.com/DanielMigchels/SoundFoundry/releases)
+   and extract it. Copy the **entire `SoundFoundry.vst3` folder** to
    `C:\Program Files\Common Files\VST3`.
 2. In REAPER, open **Options > Preferences > Plug-ins > VST** and rescan.
 3. Click **FX** on a track with audio, search for **SoundFoundry**, and add it.

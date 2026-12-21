@@ -32,7 +32,9 @@ protected:
     const char* getMaker() const override { return "SoundFoundry contributors"; }
     const char* getHomePage() const override { return "https://github.com/DanielMigchels/SoundFoundry"; }
     const char* getLicense() const override { return "MIT"; }
-    uint32_t getVersion() const override { return d_version(0, 2, 0); }
+    uint32_t getVersion() const override {
+        return d_version(SOUNDFOUNDRY_VERSION_MAJOR, SOUNDFOUNDRY_VERSION_MINOR, SOUNDFOUNDRY_VERSION_PATCH);
+    }
 
     uint32_t getTailLengthSamples() const override {
         const double rate = getSampleRate();
