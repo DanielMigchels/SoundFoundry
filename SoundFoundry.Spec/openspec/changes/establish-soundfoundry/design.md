@@ -2,7 +2,7 @@
 
 ## Context
 
-The repository is greenfield. See the proposal and capability specs for the product contract. This is a staged design, not an implementation: phase-one behavior must not be presented as already adaptive.
+The repository contains an experimental channel-strip VST3 prototype, not the completed phase-one plugin. See the proposal and capability specs for the product contract. This is a staged design: phase-one behavior must not be presented as already adaptive.
 
 ## Goals / Non-Goals
 
@@ -14,7 +14,7 @@ The repository is greenfield. See the proposal and capability specs for the prod
 
 ### Delivery phases
 
-1. **Dependable channel strip:** Windows VST3 in REAPER, entire catalog below, EQ, dynamics, saturation, distortion, delay, reverb, stereo enhancement, optional master limiter, metering, comparison, state and automation. Presets are fixed, not analysis-driven. Include generic sidechain guidance; it does not assert that a conflict exists. Actual external-sidechain processing is deferred to phase two.
+1. **Dependable channel strip:** Windows VST3 in REAPER, entire catalog below, EQ with high- and low-pass filters, noise gate, dynamics, saturation, distortion, delay, reverb, stereo enhancement, optional master limiter, metering, comparison, state and automation. Presets are fixed, not analysis-driven. Include generic sidechain guidance; it does not assert that a conflict exists. Actual external-sidechain processing is deferred to phase two.
 2. **Adaptive strip:** add local explainable analysis, the lifecycle in `adaptive-setup`, user-confirmed sidechain processing and additional appropriate modules such as de-essing. If a vocal de-ess control is offered in phase one it must actually work; it must not be a nonfunctional placeholder.
 3. **Cross-track assistance:** separately specify instance discovery, explicit consent, privacy, signal access, routing and evidence before implementing suggestions. No promise of automatic whole-song mixing.
 
@@ -35,13 +35,27 @@ Every listed row is available in phase one. Guitar styles apply to both individu
 | Bass guitar | modern/heavy, round, natural | punch, body, control | Shape low-end weight and dynamics |
 | Vocals | soft, aggressive, warm, bright; optional male and female variants | body, clarity, control | Shape recorded voice; phase two adds de-ess |
 
+Preserve those original slots and expand the catalog to 12 styles per source. Group the 50 sources in five columns so every option is reachable without scrolling. The additional sources are:
+
+| Family | Additional sources | Style examples |
+|---|---|---|
+| Vocals | Lead vocals, backing vocals, vocal doubles, harmonies, choir, rap vocals, harsh vocals, spoken word, vocal bus | Close mic, wide stack, low growl, narration |
+| Keys & synths | Keys, piano, electric piano, organ, clavinet, synth lead, synth pad, synth bass, arpeggio, keys bus | Felt piano, neo soul, warm drawbars, pipe organ hall, synthwave |
+| Drums | Drum room, percussion, drum loop, electronic drums | Room crush, Latin percussion, breakbeat, trap |
+| Guitars & bass | Acoustic guitar, clean electric, rhythm guitar, lead guitar, bass DI, upright bass, 808 bass | Fingerstyle, clean chime, tight metal, singing lead, deep sub |
+| Mix & ensemble | Instrument bus, strings, violin, cello, brass, saxophone, woodwinds, orchestra, FX / ambience | Gentle glue, pizzicato, fanfare, film score, deep space |
+
+Use the source's filter, EQ, compressor and width profile as the starting point, then apply the selected style's EQ and threshold offsets and explicit module settings. Style numbers correspond to host automation slots; display the source-specific names in the editor. Vocal variants apply to the entire Vocals family only.
+
+The Musical page includes a bipolar Intimate-to-Harsh slider for every source. At center the style and all manual settings are unchanged. Move left for warmer EQ, gentler compression, less drive and less delay/reverb mix; move right for brighter EQ, firmer compression and more drive. Scale the adjustment by half on the master bus. Apply offsets to the processing targets before smoothing, never to the stored knobs or bypass states. Show the effective EQ response and center the slider on Musical reset or preset load.
+
 Selectors, status, controls, module bypasses, input/output meters, gain-reduction meter, comparison and relearn (phase two) are visible in a compact GUI. The effects have individually editable controls and bypasses for every source; a preset may leave any of them bypassed. Stereo enhancement acts on stereo inputs only and exposes an adjustable width control with a neutral setting. Its width adjustment preserves the stereo signal's mono sum, but cannot repair cancellation already present in the input; mono inputs pass through the module unchanged. For example, a vocal preset may use saturation and an intimate instrumental preset may use reverb, without implying either is always beneficial. Source/style selection applies the preset immediately; selecting a different preset explicitly resets its relevant controls and locks, with confirmation if manual changes would be lost. Module bypass and an internal comparison bypass are distinct from REAPER's own host bypass.
 
 Before implementing the interface, define its layout and visual direction, including accessible labels and how the full set of modules fits the compact GUI. Show an EQ response display, input/output clipping indicators and a stereo correlation meter. Label the correlation meter's measurement point and unavailable state for mono or insufficient signal; correlation alone is not a guarantee of mono compatibility. Users can reset an individual module to the selected preset's settings, with confirmation before discarding manual changes, and use the existing level-matched comparison for the whole chain.
 
 ### Processing and gain
 
-Use an ordered, replaceable chain: input meter and bounded input trim; tone EQ; dynamics; saturation; distortion; delay; reverb; stereo enhancement; optional source-specific modules as added; optional master limiter; output trim and output meter. Delay and reverb expose adjustable wet/dry mix and time controls; saturation and distortion expose adjustable drive and output level. Publish the exact control ranges and preset mappings during implementation. Preserve effect tails during normal playback and include them in offline renders; account for tail handling and bypass transitions in host integration. Named controls map to documented, bounded sets of DSP parameters rather than pretending to change individual instruments in a sum. Smooth changes and crossfade switches; maintain stable processing order and compensated delay. Limiter ceiling is a **sample-peak** ceiling, not a true-peak or delivery-format guarantee; output trim must not defeat an enabled ceiling. Meter units and clipping indicators must be labeled.
+Use an ordered, replaceable chain: input meter and bounded input trim; high- and low-pass filters and tone EQ; noise gate; dynamics; saturation; distortion; delay; reverb; stereo width and mid-signal pan; optional source-specific modules as added; optional master limiter; output trim and output meter. Width preserves the mono sum; pan uses a constant-power curve on the mid signal while retaining the side signal, with a neutral center and state preserved across preset selection. Delay and reverb expose adjustable wet/dry mix and time controls; saturation and distortion expose adjustable drive and output level. Publish the exact control ranges and preset mappings during implementation. Preserve effect tails during normal playback and include them in offline renders; account for tail handling and bypass transitions in host integration. Named controls map to documented, bounded sets of DSP parameters rather than pretending to change individual instruments in a sum. Smooth changes and crossfade switches; maintain stable processing order and compensated delay. Limiter ceiling is a **sample-peak** ceiling, not a true-peak or delivery-format guarantee; output trim must not defeat an enabled ceiling. Meter units and clipping indicators must be labeled.
 
 The internal comparison matches a latency-aligned dry path to the wet path over the same qualifying interval; freeze a valid match while comparing and permit a manual trim. Do not promise matching for silence, rapidly changing material, clipping or host-controlled bypass. Indicate the unavailable state and avoid making a global loudness target out of comparison gain. Test matched loudness with a documented measurement window and a steady, non-clipping fixture; the 0.5 dB criterion is not a promise for arbitrary dynamic material.
 
@@ -55,9 +69,9 @@ Offline renders freeze the current applied parameter snapshot for adaptation at 
 
 ### Hosting and technology
 
-Prefer C++ and DPF, with Windows x64 VST3 in REAPER as the first target. DPF's upstream [feature matrix](https://github.com/DISTRHO/DPF/blob/main/FEATURES.md) lists VST3 sidechain, bypass, parameter changes, state and UI support, but not parameter groups or parameter triggers; verify the exact pinned revision and REAPER behavior, including render mode, dynamic latency, channel layouts and automation. Choose a viable alternative only after evaluating these requirements and licenses; do not assume the framework alone proves host interoperability.
+Use C++ and provisionally use DPF for experimental builds, with Windows x64 VST3 in REAPER as the first target. The owner approved proceeding without a local REAPER feasibility check; experimental builds must clearly disclose that they are unverified in REAPER. DPF's upstream [feature matrix](https://github.com/DISTRHO/DPF/blob/main/FEATURES.md) lists VST3 sidechain, bypass, parameter changes, state and UI support, but not parameter groups or parameter triggers; verify the exact pinned revision and REAPER behavior, including render mode, dynamic latency, channel layouts and automation before claiming compatibility or phase acceptance. Do not assume the framework alone proves host interoperability.
 
-DPF's [license guidance](https://github.com/DISTRHO/DPF/blob/main/LICENSING.md) says its VST3 target uses its ISC-licensed implementation and requires attribution. Audit the selected revision, transitive code, build tools, assets and trademark/format obligations before release. No paid dependency or service is permitted. Free distribution does not decide the SoundFoundry source license; the owner must select it before distribution. The project-local OpenSpec CLI is a development dependency, not an audio runtime dependency.
+DPF's [license guidance](https://github.com/DISTRHO/DPF/blob/main/LICENSING.md) says its VST3 target uses its ISC-licensed implementation and requires attribution. Audit the selected revision, transitive code, build tools, assets and trademark/format obligations before release. No paid dependency or service is permitted. The owner selected MIT for SoundFoundry source. The project-local OpenSpec CLI is a development dependency, not an audio runtime dependency.
 
 Audio callback work must be bounded and allocation-, lock- and I/O-free. Transfer parameter/state changes through bounded preallocated structures; compute and display analysis away from the callback where feasible without making processing depend on UI timing. Validate failure and overflow handling, not only the normal path. Report actual processing latency to the host and update it safely when modes change; compensate the internal bypass.
 
@@ -89,11 +103,10 @@ Collect 1-5 ratings for usefulness as a starting point, tonal balance, dynamics/
 
 ## Migration Plan
 
-There is no existing plugin or state to migrate. Develop and validate each phase independently; ship phase one without adaptive claims. Preserve stable host parameter IDs and version saved state for later phases. If a future release fails compatibility, roll back to the prior plugin build and retain the prior project backup; define forward/backward state compatibility before release.
+The experimental prototype is not a phase-one release; define its state and parameter compatibility before adopting it into the channel strip. Develop and validate each phase independently; ship phase one without adaptive claims. Preserve stable host parameter IDs and version saved state for later phases. If a future release fails compatibility, roll back to the prior plugin build and retain the prior project backup; define forward/backward state compatibility before release.
 
 ## Open Questions
 
-- Which SoundFoundry source license and distribution channel will the owner choose before distribution? Neither changes the free/local product requirement.
+- Which distribution channel will the owner choose beyond GitHub Releases? This does not change the free/local product requirement.
 - Which rights-cleared recordings and reference hardware will be used for acceptance? Record them in the test report.
 - Which exact DPF revision and independently audited dependencies pass the host and license gates?
-- Should phase one include high- and low-pass filters and a noise gate for drums and guitars? Decide and document their scope, controls and tests before finalizing the phase-one implementation; neither is promised by the current effect catalog.

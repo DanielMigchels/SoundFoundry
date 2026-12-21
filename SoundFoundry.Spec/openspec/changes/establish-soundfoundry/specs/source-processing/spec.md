@@ -22,7 +22,11 @@ Phase one SHALL offer all of the source and style choices in the design's preset
 
 #### Scenario: Catalog enumeration
 - **WHEN** the catalog is enumerated
-- **THEN** it includes master bus, drum bus, kick, snare, hi-hat, toms, overheads, guitar, guitar bus, bass guitar and vocals with every corresponding style listed in the design
+- **THEN** it includes the 50 sources in the design, including keys, organ, lead vocals and backing vocals, with 12 named, independently selectable styles per source
+
+#### Scenario: Source-specific styles
+- **WHEN** the user switches from lead vocals to backing vocals, or from keys to organ
+- **THEN** the source browser and style list show the selected source and its own processing choices, and the selected style changes actual processing rather than just the label
 
 #### Scenario: Guitar processing
 - **WHEN** a user selects distorted metal guitar
@@ -35,8 +39,19 @@ Each source SHALL expose a small set of labeled, continuously adjustable musical
 - **WHEN** the user changes a source's musical control while audio is playing
 - **THEN** the processing responds smoothly without requiring playback to stop or a new analysis pass
 
+### Requirement: Intimate to Harsh
+Every source SHALL offer an automatable Intimate-to-Harsh slider with a neutral midpoint. The slider SHALL respect module bypass and preserve manual knob settings.
+
+#### Scenario: Return to the edited sound
+- **WHEN** the user adjusts the slider towards either end and returns it to center
+- **THEN** the intensity offsets disappear without reloading the preset, losing edits or activating bypassed effects
+
+#### Scenario: Reset intensity
+- **WHEN** a user confirms a Musical reset or loads a new source or style
+- **THEN** the slider returns to neutral
+
 ### Requirement: Processing and module bypass
-Phase one SHALL provide EQ, dynamics, saturation, distortion, delay, reverb and stereo enhancement, with individual bypass for each processing module. Each effect SHALL be available for every source, with editable controls; presets MAY leave effects bypassed. Module states and settings SHALL be visible and saved.
+Phase one SHALL provide EQ, high- and low-pass filters, a noise gate, dynamics, saturation, distortion, delay, reverb and stereo enhancement, with individual bypass for each processing module. Each effect SHALL be available for every source, with editable controls; presets MAY leave effects bypassed. Module states and settings SHALL be visible and saved.
 
 #### Scenario: Bypass a module
 - **WHEN** the user bypasses the dynamics module
@@ -56,6 +71,17 @@ Each processing module SHALL offer a reset to its settings in the currently sele
 #### Scenario: Reset a module
 - **WHEN** a user confirms resetting a manually adjusted module without overriding host automation
 - **THEN** its controls and bypass state return to the selected preset's settings without resetting other modules
+
+### Requirement: Input level check
+The plugin SHALL provide an automatable input trim from -24 to +24 dB, initially 0 dB, before the main detector, dry comparison and effects. It SHALL preserve trim across source and style changes, leave the external sidechain unchanged and show a trimmed 400 ms stereo RMS gauge separately from the original input peak.
+
+#### Scenario: Set the operating level
+- **WHEN** the user clicks Set Level with valid audio above -60 dBFS RMS
+- **THEN** the plugin sets trim once to approach -18 dBFS RMS within its trim limits, reserving 3 dB of headroom for measured peaks where possible, and indicates whether the result is within 3 dB of the reference or constrained by peaks
+
+#### Scenario: Insufficient signal
+- **WHEN** the analysis window is incomplete, invalid or silent
+- **THEN** the gauge indicates no signal, Set Level is unavailable and the existing trim is unchanged
 
 ### Requirement: Processing feedback
 The phase-one GUI SHALL show the EQ response, labeled input and output clipping indicators, and a stereo correlation meter with a labeled measurement point. The correlation meter SHALL indicate when it is unavailable, including for a mono host input or insufficient signal, and SHALL NOT imply that correlation alone guarantees mono compatibility.
@@ -79,8 +105,15 @@ Saturation and distortion SHALL each provide adjustable drive and output level. 
 - **WHEN** input stops after a signal has excited an enabled delay or reverb
 - **THEN** its tail continues during playback and is rendered when the selected offline render range includes that tail
 
+### Requirement: Filters and noise gate
+Phase one SHALL provide high- and low-pass filters with independently adjustable cutoff and bypass, and a noise gate with adjustable threshold, attack and release. Their settings SHALL be automatable and saved. Presets MAY leave these processors bypassed.
+
+#### Scenario: Shape a drum recording
+- **WHEN** a user enables the high-pass filter and noise gate on a drum source
+- **THEN** the filter attenuates frequencies below its cutoff and the gate attenuates audio below its threshold according to its timing settings
+
 ### Requirement: Stereo enhancement
-Phase one SHALL provide a stereo enhancement module with a bounded, continuously adjustable width control and a neutral setting that leaves the module input unchanged. The module SHALL preserve the mono sum when adjusting width, within floating-point precision, and SHALL NOT claim to correct cancellation already present in the input. With a mono host input layout, the module SHALL pass its input through unchanged and indicate that stereo enhancement is unavailable.
+Phase one SHALL provide a bounded, continuously adjustable stereo width control with a neutral setting. Width processing SHALL preserve the mono sum and SHALL NOT claim to correct cancellation already present in the input. With a mono host input layout, the module SHALL pass the input through unchanged and indicate that stereo enhancement is unavailable.
 
 #### Scenario: Adjust stereo width
 - **WHEN** a user adjusts width on a stereo input with different left and right channels
@@ -89,6 +122,17 @@ Phase one SHALL provide a stereo enhancement module with a bounded, continuously
 #### Scenario: Mono input
 - **WHEN** the host supplies a mono input layout
 - **THEN** the module leaves its input unchanged and indicates that stereo enhancement is unavailable
+
+### Requirement: Stereo panning
+Phase one SHALL provide an automatable pan control from 100% left through a neutral center to 100% right. It SHALL use a constant-power curve on the mid signal while retaining the side signal; center SHALL leave the input unchanged. Pan SHALL survive preset changes and be independently resettable.
+
+#### Scenario: Pan a stereo image
+- **WHEN** a user adjusts pan on a stereo input
+- **THEN** the mid signal moves left or right while the side signal is retained
+
+#### Scenario: Center and preset changes
+- **WHEN** pan is centered or the user selects another preset
+- **THEN** the signal remains unchanged by pan at center and the selected pan value is preserved
 
 ### Requirement: Master-bus processing
 Master mode SHALL offer subtle tone and glue, output metering, an optional limiter and an adjustable limiter output ceiling, without imposing a loudness target.

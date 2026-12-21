@@ -1,0 +1,90 @@
+diff --git a/distrho/DistrhoDetails.hpp b/distrho/DistrhoDetails.hpp
+index 34affacb..5c193784 100644
+--- a/distrho/DistrhoDetails.hpp
++++ b/distrho/DistrhoDetails.hpp
+@@ -960,6 +960,11 @@ struct TimePosition {
+     */
+     bool playing;
+ 
++   /**
++      Whether the host is rendering offline.
++    */
++    bool offline;
++
+    /**
+       Current host transport position in frames.
+       @note This value is not always monotonic,
+@@ -1061,6 +1066,7 @@ struct TimePosition {
+     */
+     TimePosition() noexcept
+         : playing(false),
++          offline(false),
+           frame(0),
+           bbt() {}
+ 
+@@ -1070,6 +1076,7 @@ struct TimePosition {
+     void clear() noexcept
+     {
+         playing  = false;
++        offline = false;
+         frame = 0;
+         bbt.clear();
+     }
+diff --git a/distrho/DistrhoPlugin.hpp b/distrho/DistrhoPlugin.hpp
+index 8570f9e9..fac85b73 100644
+--- a/distrho/DistrhoPlugin.hpp
++++ b/distrho/DistrhoPlugin.hpp
+@@ -374,6 +374,12 @@ protected:
+     */
+     virtual void deactivate() {}
+ 
++   /**
++     Return the maximum effect tail length in samples.
++     The default is zero for plugins without a tail.
++   */
++   virtual uint32_t getTailLengthSamples() const { return 0; }
++
+ #if DISTRHO_PLUGIN_WANT_MIDI_INPUT
+    /**
+       Run/process function for plugins with MIDI input.
+diff --git a/distrho/src/DistrhoPluginInternal.hpp b/distrho/src/DistrhoPluginInternal.hpp
+index d0bef80a..8ec33c68 100644
+--- a/distrho/src/DistrhoPluginInternal.hpp
++++ b/distrho/src/DistrhoPluginInternal.hpp
+@@ -568,6 +568,12 @@ public:
+     }
+ #endif
+ 
++    uint32_t getTailLengthSamples() const noexcept
++    {
++        DISTRHO_SAFE_ASSERT_RETURN(fPlugin != nullptr, 0);
++        return fPlugin->getTailLengthSamples();
++    }
++
+ #if DISTRHO_PLUGIN_NUM_INPUTS+DISTRHO_PLUGIN_NUM_OUTPUTS > 0
+     AudioPortWithBusId& getAudioPort(const bool input, const uint32_t index) const noexcept
+     {
+diff --git a/distrho/src/DistrhoPluginVST3.cpp b/distrho/src/DistrhoPluginVST3.cpp
+index 7295c892..f9fd340c 100644
+--- a/distrho/src/DistrhoPluginVST3.cpp
++++ b/distrho/src/DistrhoPluginVST3.cpp
+@@ -1349,7 +1349,9 @@ public:
+         const bool active = fPlugin.isActive();
+         fPlugin.deactivateIfNeeded();
+ 
+-        // TODO process_mode can be V3_REALTIME, V3_PREFETCH, V3_OFFLINE
++       #if DISTRHO_PLUGIN_WANT_TIMEPOS
++        fTimePosition.offline = setup->process_mode == V3_OFFLINE;
++       #endif
+ 
+         fPlugin.setSampleRate(setup->sample_rate, true);
+         fPlugin.setBufferSize(setup->max_block_size, true);
+@@ -1659,7 +1661,7 @@ public:
+ 
+     uint32_t getTailSamples() const noexcept
+     {
+-        return 0;
++        return fPlugin.getTailLengthSamples();
+     }
+ 
+     // ----------------------------------------------------------------------------------------------------------------
